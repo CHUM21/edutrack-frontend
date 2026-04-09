@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account — EduTrack LMS</title>
+  <link rel="stylesheet" href="css/register.css" />
+</head>
+<body>
+
+  <!-- Left panel -->
+  <div class="panel-left">
+    <div class="brand-wrap">
+      <div class="brand-logo">
+        <div class="ico">🎓</div>
+        <div>
+          <h1>EduTrack</h1>
+          <span>Learning Management System</span>
+        </div>
+      </div>
+
+      <div class="hero-text">
+        <h2>Join thousands of learners today.</h2>
+        <p>Create your free account and start your learning journey on EduTrack — where students thrive and teachers inspire.</p>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-txt">
+            <strong>Create your account</strong>
+            <span>Fill in your details and choose your role</span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-txt">
+            <strong>Enroll in subjects</strong>
+            <span>Browse and join the subjects you care about</span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-txt">
+            <strong>Start learning</strong>
+            <span>Take quizzes, track your progress and grow</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right form panel -->
+  <div class="panel-right">
+    <div class="form-header">
+      <h2>Create your account ✨</h2>
+      <p>It's free and only takes a minute.</p>
+    </div>
+
+    <!-- Global messages -->
+    <div id="err-msg" class="err-msg"><span>❌</span><span id="err-text">Something went wrong.</span></div>
+    <div id="ok-msg" class="success-msg"><span>✅</span><span id="ok-text">Account created! Redirecting to login…</span></div>
+
+    <!-- Role selector -->
+    <div style="margin-bottom:6px">
+      <div class="f-label" style="margin-bottom:10px">I am a…</div>
+      <div class="role-grid">
+        <div class="role-card student active" id="role-student" onclick="selectRole('student')">
+          <div class="rc-ico">👨‍🎓</div>
+          <div class="rc-lbl">Student</div>
+          <div class="rc-sub">Take quizzes &amp; track progress</div>
+        </div>
+        <div class="role-card teacher" id="role-teacher" onclick="selectRole('teacher')">
+          <div class="rc-ico">👩‍🏫</div>
+          <div class="rc-lbl">Teacher</div>
+          <div class="rc-sub">Create quizzes &amp; view results</div>
+        </div>
+      </div>
+    </div>
+
+    <input type="hidden" id="sel-role" value="student" />
+
+    <!-- Name row -->
+    <div class="f-row">
+      <div class="f-group">
+        <label class="f-label" for="inp-fname">First Name</label>
+        <div class="f-input-wrap">
+          <span class="f-ico">👤</span>
+          <input id="inp-fname" type="text" class="f-input" placeholder="First name"
+            autocomplete="given-name" oninput="clearFieldErr(this)" />
+        </div>
+        <div class="field-hint" id="hint-fname"></div>
+      </div>
+      <div class="f-group">
+        <label class="f-label" for="inp-lname">Last Name</label>
+        <div class="f-input-wrap">
+          <span class="f-ico">👤</span>
+          <input id="inp-lname" type="text" class="f-input" placeholder="Last name"
+            autocomplete="family-name" oninput="clearFieldErr(this)" />
+        </div>
+        <div class="field-hint" id="hint-lname"></div>
+      </div>
+    </div>
+
+    <!-- ID Number -->
+    <div class="f-group">
+      <label class="f-label" id="lbl-idnum">Student ID Number</label>
+      <div class="f-input-wrap">
+        <span class="f-ico" id="ico-idnum">🎓</span>
+        <input id="inp-idnum" type="text" class="f-input"
+          placeholder="e.g. 2024-00001"
+          oninput="clearFieldErr(this)" />
+      </div>
+      <div class="field-hint" id="hint-idnum"></div>
+    </div>
+
+ 
+    <div class="f-group">
+      <label class="f-label" for="inp-email">Email Address</label>
+      <div class="f-input-wrap">
+        <span class="f-ico">✉️</span>
+        <input id="inp-email" type="email" class="f-input" placeholder="you@example.com"
+          autocomplete="email" oninput="clearFieldErr(this)" onblur="checkEmail()" />
+      </div>
+      <div class="field-hint" id="hint-email"></div>
+    </div>
+
+    <!-- Password -->
+    <div class="f-group">
+      <label class="f-label" for="inp-pw">Password</label>
+      <div class="f-input-wrap">
+        <span class="f-ico">🔒</span>
+        <input id="inp-pw" type="password" class="f-input" placeholder="Create a password"
+          autocomplete="new-password" oninput="checkStrength(this.value); clearFieldErr(this)" />
+        <button class="pw-toggle" type="button" onclick="togglePw('inp-pw')">👁</button>
+      </div>
+      <div class="pw-strength">
+        <div class="pw-bars">
+          <div class="pw-bar" id="b1"></div>
+          <div class="pw-bar" id="b2"></div>
+          <div class="pw-bar" id="b3"></div>
+          <div class="pw-bar" id="b4"></div>
+        </div>
+        <div class="pw-hint" id="pw-hint">Use at least 6 characters</div>
+      </div>
+    </div>
+
+
+    <div class="f-group">
+      <label class="f-label" for="inp-cpw">Confirm Password</label>
+      <div class="f-input-wrap">
+        <span class="f-ico">🔒</span>
+        <input id="inp-cpw" type="password" class="f-input" placeholder="Repeat your password"
+          autocomplete="new-password" oninput="clearFieldErr(this)" onblur="checkMatch()" />
+        <button class="pw-toggle" type="button" onclick="togglePw('inp-cpw')">👁</button>
+      </div>
+      <div class="field-hint" id="hint-cpw"></div>
+    </div>
+
+    <!-- Terms -->
+    <div class="terms">
+      <input type="checkbox" id="chk-terms" />
+      <label for="chk-terms">
+        I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+      </label>
+    </div>
+
+    <button class="btn-submit" id="reg-btn" onclick="doRegister()">
+      <span>Create Account</span>
+      <span>→</span>
+    </button>
+
+    <div class="login-link">
+      Already have an account? <a href="login.html">Sign in</a>
+    </div>
+  </div>
+
+  <script src="js/db.js"></script>
+  <script>
+    DB.seed();
+
+    /* Redirect if already logged in */
+    const _cu = sessionStorage.getItem('edu_cu');
+    if (_cu) try { if (JSON.parse(_cu)) window.location.replace('index.html'); } catch {}
+
+    let selectedRole = 'student';
+
+    function selectRole(role) {
+      selectedRole = role;
+      document.getElementById('sel-role').value = role;
+      document.getElementById('role-student').className = 'role-card student' + (role === 'student' ? ' active' : '');
+      document.getElementById('role-teacher').className = 'role-card teacher' + (role === 'teacher' ? ' active' : '');
+
+      if (role === 'teacher') {
+        document.getElementById('lbl-idnum').textContent  = 'Employee ID Number';
+        document.getElementById('ico-idnum').textContent  = '🪪';
+        document.getElementById('inp-idnum').placeholder  = 'e.g. EMP-2024-001';
+      } else {
+        document.getElementById('lbl-idnum').textContent  = 'Student ID Number';
+        document.getElementById('ico-idnum').textContent  = '🎓';
+        document.getElementById('inp-idnum').placeholder  = 'e.g. 2024-00001';
+      }
+    }
+
+    function togglePw(id) {
+      const inp = document.getElementById(id);
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    /* password meter */
+    function checkStrength(val) {
+      let score = 0;
+      if (val.length >= 6)  score++;
+      if (val.length >= 10) score++;
+      if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
+      if (/[0-9!@#$%^&*]/.test(val)) score++;
+
+      const labels = ['', 'Weak', 'Fair', 'Good', 'Strong'];
+      const colors = ['', 's1', 's2', 's3', 's4'];
+      const hints  = ['Use at least 6 characters', 'Weak — try a longer password', 'Fair — add numbers or symbols', 'Good password!', '✅ Strong password!'];
+
+      for (let i = 1; i <= 4; i++) {
+        const b = document.getElementById('b' + i);
+        b.className = 'pw-bar' + (i <= score ? ' ' + colors[score] : '');
+      }
+      document.getElementById('pw-hint').textContent = val.length === 0 ? 'Use at least 6 characters' : hints[score];
+    }
+
+    /*  email duplicate check */
+    function checkEmail() {
+      const email = document.getElementById('inp-email').value.trim();
+      const hint  = document.getElementById('hint-email');
+      if (!email) return;
+      const exists = DB.getUsers().some(u => u.email.toLowerCase() === email.toLowerCase());
+      if (exists) {
+        hint.textContent = 'This email is already registered.';
+        hint.className = 'field-hint err';
+        document.getElementById('inp-email').classList.add('err');
+      } else if (email.includes('@') && email.includes('.')) {
+        hint.textContent = 'Email looks good ✓';
+        hint.className = 'field-hint ok';
+      }
+    }
+
+    /* Confirm-password match check */
+    function checkMatch() {
+      const pw  = document.getElementById('inp-pw').value;
+      const cpw = document.getElementById('inp-cpw').value;
+      const hint = document.getElementById('hint-cpw');
+      if (!cpw) return;
+      if (pw === cpw) {
+        hint.textContent = 'Passwords match ✓';
+        hint.className = 'field-hint ok';
+        document.getElementById('inp-cpw').classList.remove('err');
+      } else {
+        hint.textContent = 'Passwords do not match.';
+        hint.className = 'field-hint err';
+        document.getElementById('inp-cpw').classList.add('err');
+      }
+    }
+
+    function clearFieldErr(input) {
+      input.classList.remove('err');
+    }
+
+    function showErr(msg) {
+      document.getElementById('err-text').textContent = msg;
+      document.getElementById('err-msg').classList.add('show');
+      document.getElementById('ok-msg').classList.remove('show');
+    }
+
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).substr(2);
+    }
+
+    function doRegister() {
+      const fname  = document.getElementById('inp-fname').value.trim();
+      const lname  = document.getElementById('inp-lname').value.trim();
+      const idnum  = document.getElementById('inp-idnum').value.trim();
+      const email  = document.getElementById('inp-email').value.trim();
+      const pw     = document.getElementById('inp-pw').value;
+      const cpw    = document.getElementById('inp-cpw').value;
+      const terms  = document.getElementById('chk-terms').checked;
+      const idLabel = selectedRole === 'teacher' ? 'Employee ID Number' : 'Student ID Number';
+
+      /* Hide previous messages */
+      document.getElementById('err-msg').classList.remove('show');
+      document.getElementById('ok-msg').classList.remove('show');
+
+      /* Validation */
+      if (!fname) {
+        showErr('Please enter your first name.');
+        document.getElementById('inp-fname').classList.add('err');
+        document.getElementById('inp-fname').focus();
+        return;
+      }
+      if (!lname) {
+        showErr('Please enter your last name.');
+        document.getElementById('inp-lname').classList.add('err');
+        document.getElementById('inp-lname').focus();
+        return;
+      }
+      if (!idnum) {
+        showErr(`Please enter your ${idLabel}.`);
+        document.getElementById('inp-idnum').classList.add('err');
+        document.getElementById('inp-idnum').focus();
+        return;
+      }
+      /* Check duplicate ID number */
+      if (DB.getUsers().some(u => u.role === selectedRole && u.idNumber && u.idNumber.toLowerCase() === idnum.toLowerCase())) {
+        showErr(`This ${idLabel} is already registered.`);
+        document.getElementById('inp-idnum').classList.add('err');
+        document.getElementById('inp-idnum').focus();
+        return;
+      }
+      if (!email || !email.includes('@')) {
+        showErr('Please enter a valid email address.');
+        document.getElementById('inp-email').classList.add('err');
+        document.getElementById('inp-email').focus();
+        return;
+      }
+      if (DB.getUsers().some(u => u.email.toLowerCase() === email.toLowerCase())) {
+        showErr('This email is already registered. Please sign in instead.');
+        document.getElementById('inp-email').classList.add('err');
+        document.getElementById('inp-email').focus();
+        return;
+      }
+      if (pw.length < 6) {
+        showErr('Password must be at least 6 characters.');
+        document.getElementById('inp-pw').classList.add('err');
+        document.getElementById('inp-pw').focus();
+        return;
+      }
+      if (pw !== cpw) {
+        showErr('Passwords do not match.');
+        document.getElementById('inp-cpw').classList.add('err');
+        document.getElementById('inp-cpw').focus();
+        return;
+      }
+      if (!terms) {
+        showErr('Please accept the Terms of Service to continue.');
+        document.getElementById('chk-terms').focus();
+        return;
+      }
+
+      /* Loading state */
+      const btn = document.getElementById('reg-btn');
+      btn.classList.add('loading');
+      btn.querySelector('span').textContent = 'Creating account…';
+
+      setTimeout(() => {
+        /* Create user */
+        const users = DB.getUsers();
+        const newUser = {
+          id:        uid(),
+          name:      fname + ' ' + lname,
+          email:     email,
+          pw:        pw,
+          role:      selectedRole,
+          idNumber:  idnum,
+          createdAt: new Date().toISOString().split('T')[0],
+          active:    true,
+        };
+        users.push(newUser);
+        DB.setUsers(users);
+
+        /* Show success then redirect */
+        btn.classList.remove('loading');
+        document.getElementById('ok-text').textContent =
+          `Account created for ${newUser.name}! Redirecting to sign in…`;
+        document.getElementById('ok-msg').classList.add('show');
+
+        setTimeout(() => { window.location.href = 'login.html'; }, 1800);
+      }, 600);
+    }
+
+    /* Enter key submits */
+    document.addEventListener('keypress', e => {
+      if (e.key === 'Enter') doRegister();
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign Out — EduTrack LMS</title>
+  <link rel="stylesheet" href="css/logout.css" />
+</head>
+<body>
+  <div class="card" id="card-confirm">
+    <!-- Brand -->
+    <div class="brand">
+      <div class="brand-ico">🎓</div>
+      <span>EduTrack</span>
+    </div>
+
+    <!-- Icon -->
+    <div class="goodbye-ico">👋</div>
+
+    <h2>Sign Out?</h2>
+    <p class="sub">You're about to sign out of your account.</p>
+
+    <!-- Current user pill -->
+    <div class="user-pill" id="user-pill" style="display:none">
+      <div class="u-avatar" id="pill-avatar"></div>
+      <div>
+        <div class="u-name" id="pill-name"></div>
+        <div class="u-role" id="pill-role"></div>
+      </div>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="btn-row">
+      <button class="btn btn-cancel" onclick="goBack()">← Cancel</button>
+      <button class="btn btn-signout" id="btn-signout" onclick="doSignOut()">Sign Out →</button>
+    </div>
+
+    <!-- Auto-logout countdown -->
+    <div class="countdown-wrap" id="countdown-wrap" style="display:none">
+      <div class="countdown-txt" id="countdown-txt">Signing out in 10s…</div>
+      <div class="countdown-bar"><div class="countdown-fill" id="countdown-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- Signed-out confirmation card  -->
+  <div class="card signed-out" id="card-done">
+    <div class="brand">
+      <div class="brand-ico">🎓</div>
+      <span>EduTrack</span>
+    </div>
+    <div class="goodbye-ico">✅</div>
+    <h2>You've been signed out</h2>
+    <p class="sub">Thanks for using EduTrack. See you next time!</p>
+    <div style="margin-top:28px">
+      <button class="btn btn-signout" style="flex:none;width:100%" onclick="window.location.href='login.html'">
+        Back to Sign In →
+      </button>
+    </div>
+  </div>
+
+  <script src="js/db.js"></script>
+  <script>
+    /* ---- Helpers ---- */
+    function ini(name) {
+      return (name || '??').split(' ').map(p => p[0]).join('').toUpperCase().substr(0,2);
+    }
+    function avClass(role) {
+      return role === 'admin' ? 'adm' : role === 'teacher' ? 'tch' : 'stu';
+    }
+    function roleLabel(role) {
+      return role === 'admin' ? 'Administrator' : role === 'teacher' ? 'Teacher' : 'Student';
+    }
+
+    /* ---- Read current session ---- */
+    let currentUser = null;
+    try { currentUser = JSON.parse(sessionStorage.getItem('edu_cu')); } catch {}
+
+    /* If not logged in, skip confirmation and send to login */
+    if (!currentUser) {
+      window.location.replace('login.html');
+    } else {
+      /* Fill in user pill */
+      const pill   = document.getElementById('user-pill');
+      const avatar = document.getElementById('pill-avatar');
+      avatar.textContent  = ini(currentUser.name);
+      avatar.classList.add(avClass(currentUser.role));
+      document.getElementById('pill-name').textContent = currentUser.name;
+      document.getElementById('pill-role').textContent = roleLabel(currentUser.role);
+      pill.style.display = 'inline-flex';
+
+      /* Start 10-second auto-logout countdown */
+      const wrap = document.getElementById('countdown-wrap');
+      const txt  = document.getElementById('countdown-txt');
+      const fill = document.getElementById('countdown-fill');
+      wrap.style.display = 'block';
+
+      let remaining = 10;
+      fill.style.width = '100%';
+
+      const timer = setInterval(() => {
+        remaining--;
+        fill.style.width = (remaining / 10 * 100) + '%';
+        txt.textContent = `Signing out automatically in ${remaining}s…`;
+        if (remaining <= 0) {
+          clearInterval(timer);
+          doSignOut();
+        }
+      }, 1000);
+
+      /* Cancel cancels the timer too */
+      window.goBack = function() {
+        clearInterval(timer);
+        window.location.href = 'index.html';
+      };
+    }
+
+    function doSignOut() {
+      const btn = document.getElementById('btn-signout');
+      btn.classList.add('loading');
+      btn.textContent = 'Signing out…';
+
+      setTimeout(() => {
+        /* Clear session */
+        sessionStorage.removeItem('edu_cu');
+
+        /* Swap cards */
+        document.getElementById('card-confirm').style.display = 'none';
+        document.getElementById('card-done').style.display    = 'block';
+
+        /* Redirect to login after 2 s */
+        setTimeout(() => { window.location.href = 'login.html'; }, 2000);
+      }, 500);
+    }
+  </script>
+</body>
+</html>

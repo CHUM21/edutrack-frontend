@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — EduTrack LMS</title>
+  <link rel="stylesheet" href="css/login.css" />
+</head>
+<body>
+
+  <div class="panel-left">
+    <div class="brand-wrap">
+      <div class="brand-logo">
+        <div class="ico">🎓</div>
+        <div>
+          <h1>EduTrack</h1>
+          <span>Learning Management System</span>
+        </div>
+      </div>
+
+      <div class="hero-text">
+        <h2>Learn smarter,<br>achieve more.</h2>
+        <p>EduTrack brings together students, teachers, and administrators on one seamless platform designed for modern education.</p>
+      </div>
+
+      <div class="feature-list">
+        <div class="feature-item">
+          <div class="fi-ico">📝</div>
+          <div class="fi-txt">
+            <strong>Interactive Quizzes</strong>
+            <span>Multiple choice & true/false with instant grading</span>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="fi-ico">📊</div>
+          <div class="fi-txt">
+            <strong>Real-Time Analytics</strong>
+            <span>Track performance, submissions and progress</span>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="fi-ico">👥</div>
+          <div class="fi-txt">
+            <strong>Role-Based Access</strong>
+            <span>Separate dashboards for Admins, Teachers & Students</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+ 
+  <div class="panel-right">
+    <div class="form-header">
+      <h2>Welcome back 👋</h2>
+      <p>Sign in to your account to continue learning.</p>
+    </div>
+
+    <div id="err-msg" class="err-msg">
+      <span>❌</span>
+      <span id="err-text">Invalid email or password. Please try again.</span>
+    </div>
+
+    <div class="f-group">
+      <label class="f-label" for="inp-email">Email Address</label>
+      <div class="f-input-wrap">
+        <span class="f-ico">✉️</span>
+        <input id="inp-email" type="email" class="f-input" placeholder="you@example.com"
+          autocomplete="email" />
+      </div>
+    </div>
+
+    <div class="f-group">
+      <label class="f-label" for="inp-pw">Password</label>
+      <div class="f-input-wrap">
+        <span class="f-ico">🔒</span>
+        <input id="inp-pw" type="password" class="f-input" placeholder="Enter your password"
+          autocomplete="current-password" />
+        <button class="pw-toggle" type="button" onclick="togglePw()" title="Show / hide">👁</button>
+      </div>
+    </div>
+
+    <div class="forgot-row">
+      <a href="forgot-password.html">Forgot password?</a>
+    </div>
+
+    <button class="btn-submit" id="sign-in-btn" onclick="doLogin()">
+      <span>Sign In</span>
+      <span>→</span>
+    </button>
+
+    <div class="divider">or</div>
+
+    <div class="register-link">
+      Don't have an account? <a href="register.html">Create one now</a>
+    </div>
+  </div>
+
+  <script src="js/db.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+
+    DB.seed();
+
+    if (Auth.me()) window.location.replace('index.html');
+
+    function doLogin() {
+      const email = document.getElementById('inp-email').value.trim();
+      const pw    = document.getElementById('inp-pw').value;
+      const errEl = document.getElementById('err-msg');
+      const emailIn = document.getElementById('inp-email');
+      const pwIn    = document.getElementById('inp-pw');
+
+      errEl.classList.remove('show');
+      emailIn.classList.remove('err');
+      pwIn.classList.remove('err');
+
+      if (!email || !pw) {
+        document.getElementById('err-text').textContent = 'Please fill in both fields.';
+        errEl.classList.add('show');
+        if (!email) emailIn.classList.add('err');
+        if (!pw)    pwIn.classList.add('err');
+        return;
+      }
+
+      const btn = document.getElementById('sign-in-btn');
+      btn.classList.add('loading');
+      btn.querySelector('span').textContent = 'Signing in…';
+
+      setTimeout(() => {
+        const user = Auth.login(email, pw);
+        if (user) {
+          window.location.href = 'index.html';
+        } else {
+          btn.classList.remove('loading');
+          btn.querySelector('span').textContent = 'Sign In';
+          document.getElementById('err-text').textContent = 'Invalid email or password. Please try again.';
+          errEl.classList.add('show');
+          emailIn.classList.add('err');
+          pwIn.classList.add('err');
+        }
+      }, 400);
+    }
+
+    function togglePw() {
+      const inp = document.getElementById('inp-pw');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+
+    document.addEventListener('keypress', e => {
+      if (e.key === 'Enter') doLogin();
+    });
+  </script>
+
+</body>
+</html>
